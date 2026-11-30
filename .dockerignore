@@ -1,0 +1,12 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.gitignore
+server.log
+.bill_counter.json
+.cloud-attachments/
+*.pdf

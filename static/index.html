@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#07121f" />
+<meta name="description" content="Kaam Parchi turns spoken work into a finished bill. Speak in Hindi, English or any Indian language, preview the bill live, and send the PDF straight to the customer's WhatsApp." />
+<title>Kaam Parchi — Speak the work, send the bill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #08131f;
+    --ink-soft: #14243a;
+    --body: #31435c;
+    --muted: #6b7d94;
+    --line: #e4eaf3;
+    --line-strong: #d2dceb;
+    --bg: #f4f7fc;
+    --surface: #ffffff;
+    --brand: #0e9488;
+    --brand-ink: #08655e;
+    --brand-soft: #e6f7f4;
+    --mint: #5eead4;
+    --danger: #c0341d;
+    --radius: 18px;
+    --shadow-xs: 0 1px 2px rgba(9, 22, 38, .06);
+    --shadow-sm: 0 1px 2px rgba(9, 22, 38, .05), 0 6px 16px -12px rgba(9, 22, 38, .35);
+    --shadow-lg: 0 30px 60px -40px rgba(9, 22, 38, .65), 0 2px 4px rgba(9, 22, 38, .04);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--body);
+    font: 15px/1.6 "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, h4, p, ul { margin: 0; }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  /* ambient background */
+  .aurora {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(680px 420px at 8% 0%, rgba(20, 184, 166, .16), transparent 62%),
+      radial-gradient(700px 460px at 96% 6%, rgba(99, 102, 241, .14), transparent 64%),
+      radial-gradient(560px 420px at 52% 110%, rgba(14, 148, 136, .10), transparent 70%);
+  }
+
+  /* ---------------- header ---------------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px clamp(14px, 3vw, 32px);
+    background: rgba(255, 255, 255, .82);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    backdrop-filter: saturate(180%) blur(16px);
+    border-bottom: 1px solid rgba(210, 220, 235, .8);
+  }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .logo {
+    width: 38px; height: 38px; flex: 0 0 38px; border-radius: 11px;
+    background: linear-gradient(150deg, #0f766e, #0d9488 45%, #14b8a6);
+    color: #f0fdfa; font-weight: 800; font-size: 13px; letter-spacing: -.03em; line-height: 1;
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 8px 18px -10px rgba(13, 148, 136, .9);
+  }
+  .brand strong { display: block; font-size: 16.5px; line-height: 1.15; letter-spacing: -.02em; color: var(--ink); white-space: nowrap; }
+  .brand small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--brand); white-space: nowrap; }
+  @media (max-width: 560px) {
+    .brand small { display: none; }
+    .pill { font-size: 11px; padding: 5px 10px; }
+    .topbar { gap: 10px; }
+  }
+  .nav { display: none; align-items: center; gap: 4px; margin-left: 18px; }
+  .nav a {
+    font-size: 13.5px; font-weight: 550; color: #4a5d76; padding: 7px 11px; border-radius: 9px;
+    transition: background .15s, color .15s;
+  }
+  .nav a:hover { background: #eef3f9; color: var(--ink); }
+  @media (min-width: 880px) { .nav { display: flex; } }
+
+  .pill {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+    background: var(--brand-soft); color: var(--brand-ink); border: 1px solid #c9ece6;
+    max-width: min(58vw, 330px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .pill::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%; background: #0e9488; flex: 0 0 6px;
+    box-shadow: 0 0 0 3px rgba(14, 148, 136, .18);
+  }
+  .pill.off { background: #fdf6e8; color: #92610c; border-color: #f4e3c2; }
+  .pill.off::before { background: #d18b0f; box-shadow: 0 0 0 3px rgba(209, 139, 15, .18); }
+
+  /* ---------------- shell ---------------- */
+  .page { max-width: 1300px; margin: 0 auto; padding: 22px clamp(12px, 3vw, 30px) 104px; }
+
+  /* ---------------- hero ---------------- */
+  .hero {
+    position: relative; overflow: hidden; isolation: isolate;
+    border-radius: 26px; padding: clamp(26px, 4vw, 52px);
+    color: #e8eef6;
+    background:
+      radial-gradient(620px 320px at 10% -16%, rgba(20, 184, 166, .48), transparent 62%),
+      radial-gradient(560px 340px at 94% 4%, rgba(99, 102, 241, .4), transparent 64%),
+      linear-gradient(152deg, #06111d 0%, #0a1d2c 52%, #07222a 100%);
+    box-shadow: 0 40px 70px -50px rgba(6, 17, 29, .9), inset 0 1px 0 rgba(255, 255, 255, .07);
+    margin-bottom: 20px;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; opacity: .55;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .055) 1px, transparent 1px);
+    background-size: 46px 46px;
+    -webkit-mask-image: radial-gradient(80% 70% at 50% 20%, #000 30%, transparent 100%);
+    mask-image: radial-gradient(80% 70% at 50% 20%, #000 30%, transparent 100%);
+  }
+  .hero::after {
+    content: ""; position: absolute; z-index: -1; inset: auto -10% -60% 40%; height: 320px;
+    background: radial-gradient(closest-side, rgba(94, 234, 212, .18), transparent 70%);
+  }
+  .hero-grid { display: grid; gap: clamp(24px, 3vw, 44px); align-items: center; }
+  @media (min-width: 960px) { .hero-grid { grid-template-columns: 1.15fr .85fr; } }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11.5px; font-weight: 600; letter-spacing: .02em;
+    padding: 6px 12px 6px 10px; border-radius: 999px;
+    background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16);
+    color: #cdeee7;
+  }
+  .badge .spark {
+    width: 15px; height: 15px; border-radius: 5px;
+    background: linear-gradient(140deg, #5eead4, #14b8a6);
+    display: grid; place-items: center; color: #04302c; font-size: 9px; font-weight: 800;
+  }
+  .hero h2 {
+    margin: 16px 0 14px; color: #fff;
+    font-size: clamp(30px, 5vw, 52px); line-height: 1.04; letter-spacing: -.042em; font-weight: 800;
+    max-width: 22ch;
+  }
+  .hero h2 .grad {
+    background: linear-gradient(100deg, #5eead4 0%, #7dd3fc 55%, #a5b4fc 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero .lead { color: #a6bcd0; font-size: clamp(14px, 1.6vw, 16px); max-width: 56ch; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+  .btn {
+    --btn-bg: #fff; --btn-fg: var(--ink); --btn-bd: var(--line-strong);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 18px; border-radius: 12px; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 650; letter-spacing: -.01em;
+    background: var(--btn-bg); color: var(--btn-fg); border: 1px solid var(--btn-bd);
+    transition: transform .06s, background .16s, border-color .16s, box-shadow .16s, opacity .16s;
+  }
+  .btn:hover { box-shadow: var(--shadow-sm); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+  .btn.on-dark { --btn-bg: rgba(255, 255, 255, .08); --btn-fg: #eaf2fa; --btn-bd: rgba(255, 255, 255, .22); }
+  .btn.on-dark:hover { --btn-bg: rgba(255, 255, 255, .14); }
+  .btn.mint { --btn-bg: #5eead4; --btn-fg: #04302c; --btn-bd: #5eead4; }
+  .btn.mint:hover { --btn-bg: #7ff0de; --btn-bd: #7ff0de; }
+  .btn.primary { --btn-bg: linear-gradient(160deg, #12a89b, #0d7f77); --btn-fg: #fff; --btn-bd: transparent; box-shadow: 0 10px 22px -14px rgba(13, 148, 136, .95); }
+  .btn.primary:hover { --btn-bg: linear-gradient(160deg, #14b8a6, #0e8c83); }
+  .btn.wa { --btn-bg: linear-gradient(160deg, #1eb955, #128c41); --btn-fg: #fff; --btn-bd: transparent; box-shadow: 0 10px 22px -14px rgba(18, 140, 65, .95); }
+  .btn.wa:hover { --btn-bg: linear-gradient(160deg, #22c55e, #16a34a); }
+  .btn.ghost { --btn-bg: #fff; --btn-fg: var(--body); }
+  .btn.ghost:hover { --btn-bg: #f7fafd; }
+  .btn.danger { --btn-fg: var(--danger); }
+  .btn.danger:hover { --btn-bg: #fff6f4; --btn-bd: #f3c9c0; }
+
+  .hero-stats { display: grid; gap: 10px; }
+  .stat {
+    display: flex; align-items: center; gap: 13px;
+    padding: 13px 15px; border-radius: 14px;
+    background: linear-gradient(150deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .035));
+    border: 1px solid rgba(255, 255, 255, .13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+  .stat .ic {
+    width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; display: grid; place-items: center;
+    background: rgba(94, 234, 212, .14); border: 1px solid rgba(94, 234, 212, .3);
+    color: #a7f3e7; font-size: 15px;
+  }
+  .stat b { display: block; font-size: 13.5px; color: #f1f6fb; letter-spacing: -.01em; font-weight: 650; }
+  .stat span { display: block; font-size: 11.5px; color: #93a9c0; }
+
+  /* ---------------- workspace ---------------- */
+  .workspace { display: grid; gap: 16px; align-items: start; grid-template-columns: minmax(0, 1fr); }
+  .form-col, .preview-col { display: grid; gap: 14px; min-width: 0; }
+  @media (min-width: 1024px) {
+    .workspace { grid-template-columns: minmax(0, 1fr) minmax(390px, 460px); gap: 20px; }
+    .preview-col { position: sticky; top: 78px; max-height: calc(100vh - 96px); overflow: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: clamp(16px, 2.4vw, 22px); box-shadow: var(--shadow-xs);
+  }
+  .card-head { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 16px; }
+  .step {
+    width: 24px; height: 24px; flex: 0 0 24px; border-radius: 8px;
+    background: linear-gradient(160deg, var(--brand-soft), #d5f2ec);
+    border: 1px solid #c9ece6;
+    color: var(--brand-ink); display: grid; place-items: center;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0;
+  }
+  .card-head h2 {
+    font-size: 13px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--ink-soft); padding-top: 3px;
+  }
+  .card-head p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  label { display: block; font-size: 11.5px; font-weight: 600; color: #5d6f87; margin-bottom: 6px; letter-spacing: .01em; }
+  input, select, textarea, button { font: inherit; }
+  input, select, textarea {
+    width: 100%; min-width: 0; padding: 10px 12px; color: var(--ink);
+    border: 1px solid var(--line-strong); border-radius: 11px; background: #fff;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  input::placeholder, textarea::placeholder { color: #9dabbb; }
+  input:hover, select:hover, textarea:hover { border-color: #bfcdde; }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--brand); box-shadow: 0 0 0 3.5px rgba(14, 148, 136, .14);
+  }
+  input[readonly] { background: #f7fafd; color: var(--muted); }
+  textarea { resize: vertical; min-height: 92px; }
+
+  .row { display: grid; gap: 12px; }
+  .row.cols-2 { grid-template-columns: 1fr 1fr; }
+  .row.cols-3 { grid-template-columns: 1.35fr .95fr 1fr; }
+  .row + .row { margin-top: 12px; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+
+  /* ---------------- template picker ---------------- */
+  .templates { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); }
+  .tpl {
+    position: relative; text-align: left; padding: 13px 14px; border-radius: 14px; background: #fff;
+    border: 1.5px solid var(--line); display: flex; flex-direction: column; gap: 5px;
+    box-shadow: none; color: var(--body);
+  }
+  .tpl:hover { border-color: #b8dfd8; background: #fbfefd; transform: translateY(-1px); }
+  .tpl .tpl-top { display: flex; align-items: center; gap: 8px; }
+  .tpl .dot { width: 9px; height: 9px; border-radius: 3px; background: var(--tpl, #0e9488); flex: 0 0 9px; }
+  .tpl .tpl-name { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.25; letter-spacing: -.01em; }
+  .tpl .tpl-desc { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .tpl.selected {
+    border-color: var(--brand); background: linear-gradient(170deg, #f2fdfa, #ffffff);
+    box-shadow: 0 0 0 3.5px rgba(14, 148, 136, .12), 0 10px 22px -20px rgba(9, 22, 38, .6);
+  }
+  .tpl.selected::after {
+    content: "✓"; position: absolute; top: 9px; right: 10px;
+    width: 17px; height: 17px; border-radius: 50%; background: var(--brand); color: #fff;
+    font-size: 10px; font-weight: 700; display: grid; place-items: center;
+  }
+
+  /* ---------------- items ---------------- */
+  .items-head { display: grid; grid-template-columns: 2.4fr .7fr 1.1fr 1fr 38px; gap: 10px; padding: 0 0 5px; }
+  .items-head span { font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: .07em; text-transform: uppercase; }
+  .item-row {
+    display: grid; grid-template-columns: 2.4fr .7fr 1.1fr 1fr 38px;
+    gap: 10px; align-items: end; padding: 11px 0; border-top: 1px dashed var(--line);
+  }
+  .item-row .lbl { display: none; }
+  .item-row .del { padding: 9px 0; line-height: 1; font-size: 18px; border: 1px solid transparent; background: transparent; border-radius: 9px; cursor: pointer; color: var(--danger); }
+  .item-row .del:hover { background: #fff3f0; border-color: #f6d5cc; }
+
+  .totals {
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px 24px;
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
+    font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
+  }
+  .totals b { display: block; margin-top: 2px; font-size: 18px; color: var(--ink); letter-spacing: -.02em; text-transform: none; font-weight: 750; }
+  .totals .balance b { color: var(--danger); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .hint { margin-top: 11px; line-height: 1.55; }
+  #gstFields[hidden], #gstTotalWrap[hidden] { display: none; }
+  /* ---------------- speak the work (voice console) ---------------- */
+  .speak-card {
+    position: relative; overflow: hidden; border-radius: 20px;
+    background: radial-gradient(130% 150% at 6% 0%, #12414a 0%, #0c2130 44%, #081420 100%);
+    border: 1px solid rgba(94, 234, 212, .18);
+    box-shadow: 0 28px 54px -34px rgba(6, 24, 34, .95), inset 0 1px 0 rgba(255, 255, 255, .07);
+    color: #e9f3f9;
+  }
+  .speak-card::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(120% 115% at 92% -10%, #000 0%, transparent 72%);
+    mask-image: radial-gradient(120% 115% at 92% -10%, #000 0%, transparent 72%);
+  }
+  .speak-glow {
+    position: absolute; right: -110px; top: -150px; width: 320px; height: 320px; pointer-events: none;
+    background: radial-gradient(circle, rgba(45, 212, 191, .38), rgba(56, 189, 248, .12) 55%, transparent 72%);
+    filter: blur(4px);
+  }
+  .speak-card > *:not(.speak-glow) { position: relative; z-index: 1; }
+  .speak-head { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 18px; }
+  .speak-step {
+    width: 26px; height: 26px; flex: 0 0 26px; border-radius: 9px;
+    background: rgba(94, 234, 212, .16); border: 1px solid rgba(94, 234, 212, .38);
+    color: #7df0de; display: grid; place-items: center; font-size: 11.5px; font-weight: 800;
+    box-shadow: 0 0 0 4px rgba(45, 212, 191, .06);
+  }
+  .speak-title { min-width: 0; flex: 1 1 auto; }
+  .speak-title h2 {
+    display: flex; align-items: center; gap: 8px; margin: 0;
+    font-size: 15px; font-weight: 750; letter-spacing: -.01em; color: #f4fbff; text-transform: none;
+  }
+  .speak-title p { margin-top: 4px; font-size: 12.5px; color: #8ba7bb; line-height: 1.5; }
+  .ai-tag {
+    font-size: 9.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    padding: 3px 7px; border-radius: 6px; color: #052a27;
+    background: linear-gradient(135deg, #5eead4, #7dd3fc);
+    box-shadow: 0 4px 12px -6px rgba(94, 234, 212, .9);
+  }
+  .wave { display: flex; align-items: center; gap: 3px; height: 26px; margin-left: auto; opacity: .45; }
+  .wave i {
+    display: block; width: 3px; height: 100%; border-radius: 2px;
+    background: linear-gradient(180deg, #5eead4, #38bdf8); transform: scaleY(.28); transition: transform .3s;
+  }
+  .speak-card.recording .wave { opacity: 1; }
+  .speak-card.recording .wave i { animation: wave-bar .95s ease-in-out infinite; }
+  .speak-card.recording .wave i:nth-child(2) { animation-delay: .12s; }
+  .speak-card.recording .wave i:nth-child(3) { animation-delay: .24s; }
+  .speak-card.recording .wave i:nth-child(4) { animation-delay: .36s; }
+  .speak-card.recording .wave i:nth-child(5) { animation-delay: .48s; }
+  @keyframes wave-bar { 0%, 100% { transform: scaleY(.28); } 50% { transform: scaleY(1); } }
+
+  .speak-body { display: grid; gap: 12px; grid-template-columns: minmax(150px, 200px) minmax(0, 1fr); align-items: start; }
+  .speak-card label {
+    display: block; margin-bottom: 7px; color: #8ea9bd; font-size: 10.5px; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase;
+  }
+  .speak-card select, .speak-card textarea {
+    width: 100%; color: #eef7fc; border-radius: 13px;
+    background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .15);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+    transition: border-color .16s, box-shadow .16s, background .16s;
+  }
+  .speak-card select { padding: 11px 12px; }
+  .speak-card select option { background: #0b1c2a; color: #eef7fc; }
+  .speak-card textarea {
+    min-height: 122px; padding: 13px 14px; font-size: 14px; line-height: 1.62; resize: vertical;
+  }
+  .speak-card select:hover, .speak-card textarea:hover { border-color: rgba(94, 234, 212, .34); }
+  .speak-card select:focus, .speak-card textarea:focus {
+    outline: none; border-color: #2dd4bf; background: rgba(255, 255, 255, .08);
+    box-shadow: 0 0 0 3.5px rgba(45, 212, 191, .2);
+  }
+  .speak-card textarea::placeholder { color: #7a90a5; }
+
+  .speak-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; margin-top: 16px; }
+  .mic {
+    position: relative; display: inline-flex; align-items: center; gap: 9px;
+    padding: 11px 20px 11px 15px; border-radius: 999px; cursor: pointer;
+    font-size: 14px; font-weight: 650; letter-spacing: -.01em; color: #f2fafd;
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+    transition: background .18s, border-color .18s, box-shadow .18s, transform .06s;
+  }
+  .mic svg { width: 17px; height: 17px; flex: 0 0 17px; }
+  .mic:hover { background: rgba(255, 255, 255, .14); border-color: rgba(94, 234, 212, .5); }
+  .mic:active { transform: translateY(1px); }
+  .mic:disabled { opacity: .5; cursor: not-allowed; }
+  .mic.recording {
+    color: #fff; border-color: transparent;
+    background: linear-gradient(150deg, #fb7185, #e11d48 55%, #be123c);
+    box-shadow: 0 12px 26px -16px rgba(244, 63, 94, .95);
+  }
+  .mic.recording::before {
+    content: ""; position: absolute; inset: -5px; border-radius: 999px;
+    border: 1.5px solid rgba(251, 113, 133, .65); animation: mic-ping 1.7s ease-out infinite;
+  }
+  @keyframes mic-ping {
+    0% { transform: scale(.96); opacity: .85; }
+    70% { transform: scale(1.22); opacity: 0; }
+    100% { transform: scale(1.22); opacity: 0; }
+  }
+  .speak-create {
+    border-radius: 999px !important; padding: 12px 22px !important;
+    background: linear-gradient(140deg, #2dd4bf, #0d9488 55%, #0f766e) !important;
+    box-shadow: 0 16px 30px -18px rgba(45, 212, 191, .95) !important;
+    border-color: transparent !important;
+  }
+  .speak-create:hover { background: linear-gradient(140deg, #5eead4, #14b8a6 55%, #0d9488) !important; }
+  .speak-create .spark { font-size: 13px; line-height: 1; }
+  .speak-or { font-size: 11.5px; color: #7f97ab; }
+  .speak-note { color: #8ba7bb; margin-top: 14px; }
+  @media (max-width: 720px) {
+    .speak-body { grid-template-columns: minmax(0, 1fr); }
+    .speak-or { width: 100%; }
+    .wave { display: none; }
+    .speak-actions .mic, .speak-actions .speak-create { flex: 1 1 auto; justify-content: center; }
+  }
+
+  /* ---------------- live preview ---------------- */
+  .preview-card {
+    background: linear-gradient(170deg, #eaf0f7, #e3ebf4);
+    border: 1px solid #d7e1ee; border-radius: var(--radius); padding: 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+  }
+  .preview-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 0 2px; }
+  .preview-head h2 { font-size: 11.5px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; color: #475a72; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3.5px rgba(22, 163, 74, .16); }
+  .tpl-tag {
+    margin-left: auto; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    color: #475569; background: #fff; border: 1px solid #d7e1ee; border-radius: 999px; padding: 3px 10px;
+  }
+  .paper-wrap { border-radius: 11px; overflow: hidden; background: #fff; box-shadow: 0 18px 34px -26px rgba(9, 22, 38, .75); }
+  .paper {
+    --acc: #0e9488; --tint: #e3f4f0;
+    background: #fff; color: var(--ink); font-size: 11.5px; line-height: 1.45;
+    padding: 0 0 14px; min-height: 420px;
+    display: flex; flex-direction: column;
+  }
+  .paper .acc-bar { height: 5px; background: var(--acc); }
+  .paper .doc-head { display: flex; gap: 12px; justify-content: space-between; padding: 15px 16px 10px; }
+  .paper .doc-brand { min-width: 0; flex: 1 1 55%; }
+  .paper .doc-shop { font-size: 15px; font-weight: 800; letter-spacing: -.015em; text-transform: uppercase; line-height: 1.2; word-break: break-word; }
+  .paper .doc-info { font-size: 9.5px; color: #64748b; margin-top: 3px; word-break: break-word; }
+  .paper .doc-meta { text-align: right; flex: 0 0 auto; }
+  .paper .doc-type { font-size: 10.5px; font-weight: 800; color: var(--acc); letter-spacing: .04em; }
+  .paper .doc-meta-line { font-size: 9.5px; color: #64748b; margin-top: 2px; white-space: nowrap; }
+  .paper .doc-rule { height: 2px; background: var(--acc); margin: 0 16px; border-radius: 2px; }
+  .paper .doc-parties { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 12px 16px 0; }
+  .paper .doc-label { font-size: 8.5px; font-weight: 800; letter-spacing: .1em; color: #94a3b8; }
+  .paper .doc-customer { font-size: 12.5px; font-weight: 700; margin-top: 2px; word-break: break-word; }
+  .paper .doc-badge { font-size: 8.5px; font-weight: 800; letter-spacing: .06em; color: #fff; padding: 4px 9px; border-radius: 999px; white-space: nowrap; margin-top: 2px; }
+  .paper table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 10.5px; }
+  .paper thead th {
+    background: var(--tint); color: #334155; font-size: 8px; font-weight: 800;
+    letter-spacing: .08em; text-transform: uppercase; text-align: right; padding: 6px 6px;
+  }
+  .paper thead th:first-child { text-align: left; padding-left: 16px; }
+  .paper thead th:last-child { padding-right: 16px; }
+  .paper tbody td { padding: 7px 6px; border-bottom: 1px solid #eef2f7; text-align: right; vertical-align: top; }
+  .paper tbody td:first-child { text-align: left; padding-left: 16px; font-weight: 600; }
+  .paper tbody td:last-child { padding-right: 16px; }
+  .paper tbody tr:last-child td { border-bottom: 0; }
+  .paper .row-empty td { color: #94a3b8; font-weight: 500; font-style: italic; text-align: left; }
+  .paper .war { display: block; font-size: 8.5px; color: #64748b; font-weight: 500; margin-top: 2px; }
+  .paper .doc-totals { margin: 6px 16px 0 auto; width: 62%; min-width: 190px; }
+  .paper .trow { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 10.5px; color: #334155; }
+  .paper .trow.big { font-weight: 800; font-size: 12px; color: var(--ink); border-top: 1px solid #cbd5e1; margin-top: 4px; padding-top: 6px; }
+  .paper .trow.due { color: var(--danger); font-weight: 800; }
+  .paper .trow .k { color: #64748b; }
+  .paper .trow.big .k, .paper .trow.due .k { color: inherit; }
+  .paper .due-note { margin: 4px 16px 0; font-size: 9px; color: #b45309; text-align: right; }
+  .paper .doc-extra { margin: 12px 16px 0; border-top: 1px solid #e2e8f0; padding-top: 9px; }
+  .paper .doc-extra h4 { margin: 0 0 3px; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
+  .paper .doc-extra p { font-size: 9.5px; color: #475569; white-space: pre-wrap; }
+  .paper .doc-foot { margin: auto 16px 0; padding-top: 14px; border-top: 1px solid #eef2f7; }
+  .paper .doc-foot p { font-size: 8px; color: #94a3b8; line-height: 1.5; }
+
+  .send-card .actions { margin-top: 0; }
+  .send-card button { flex: 1 1 auto; }
+  .send-card .hint { margin-top: 12px; }
+
+  /* ---------------- mobile action bar ---------------- */
+  .mobile-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+    display: none; gap: 10px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, .95); border-top: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  }
+  .mobile-bar button { flex: 1 1 0; padding: 12px 10px; }
+  @media (max-width: 1023px) { .mobile-bar { display: flex; } }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; z-index: 40; transform: translate(-50%, 8px);
+    background: #08131f; color: #f2f7fc; padding: 12px 17px; border-radius: 13px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+    max-width: min(92vw, 470px); text-align: center;
+    box-shadow: 0 24px 44px -24px rgba(0, 0, 0, .8); border: 1px solid rgba(255, 255, 255, .1);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 1023px) { .toast { bottom: 80px; } }
+
+  /* ---------------- printing the bill ---------------- */
+  @media print {
+    @page { size: A4; margin: 10mm; }
+    .topbar, .site-foot, .mobile-bar, .toast, .form-col, .send-card,
+    .preview-head { display: none !important; }
+    body { background: #fff; }
+    .page, .preview-col, .preview-card, .paper-wrap {
+      display: block !important; margin: 0 !important; padding: 0 !important;
+      max-width: none !important; width: auto !important; overflow: visible !important;
+      background: #fff !important; box-shadow: none !important; border: 0 !important;
+      border-radius: 0 !important;
+    }
+    .paper { box-shadow: none !important; border: 0 !important; margin: 0 !important; width: 100% !important; }
+  }
+
+  /* ---------------- footer ---------------- */
+  .site-foot {
+    max-width: 1300px; margin: 0 auto; padding: 0 clamp(12px, 3vw, 30px) 40px;
+    display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--muted);
+  }
+  .site-foot .brand small { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--muted); font-size: 11.5px; }
+  .site-foot .logo { width: 26px; height: 26px; flex: 0 0 26px; border-radius: 8px; font-size: 10px; }
+  .site-foot .brand strong { font-size: 13px; }
+  .foot-meta { display: flex; flex-wrap: wrap; gap: 16px; }
+
+  /* ---------------- small screens ---------------- */
+  @media (max-width: 900px) {
+    .row.cols-2, .row.cols-3 { grid-template-columns: 1fr; }
+    .hero-stats { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 700px) {
+    body { font-size: 14.5px; }
+    input, select, textarea { font-size: 16px; }
+    .items-head { display: none; }
+    .item-row { grid-template-columns: 1fr 1fr; padding: 13px 0; }
+    .item-row .lbl { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .item-row .f-name, .item-row .f-del { grid-column: 1 / -1; }
+    .item-row .del { width: 100%; }
+    .totals { justify-content: space-between; }
+    .templates { grid-template-columns: 1fr 1fr; }
+    .paper { font-size: 10.5px; }
+    .paper .doc-head { flex-direction: column; gap: 6px; }
+    .paper .doc-meta { text-align: left; }
+    .paper .doc-meta-line { white-space: normal; }
+    .paper .doc-totals { margin-left: 16px; margin-right: 16px; width: auto; }
+    .hero { border-radius: 20px; }
+  }
+  @media (max-width: 430px) {
+    .templates { grid-template-columns: 1fr; }
+    .hero-actions .btn { flex: 1 1 100%; }
+    .brand strong { font-size: 15.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#top">
+    <span class="logo">KP</span>
+    <span>
+      <strong>Kaam Parchi</strong>
+      <small>Voice-first billing</small>
+    </span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#templates">Templates</a>
+    <a href="#form">Create a bill</a>
+    <a href="#previewCol">Live preview</a>
+  </nav>
+  <span class="pill off" id="engine">Checking AI engine…</span>
+</header>
+
+<main class="page" id="top">
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <span class="badge"><span class="spark">✦</span> AI speech-to-bill · 12 Indian languages</span>
+        <h2>Speak the work.<br /><span class="grad">Send the bill.</span></h2>
+        <p class="lead">
+          Say it once, in your own words. Kaam Parchi reads the items, quantity, rate, warranty
+          and credit, builds a clean English bill, and delivers the PDF to your customer's WhatsApp.
+        </p>
+        <div class="hero-actions">
+          <a class="btn mint" href="#form">Create a bill</a>
+          <a class="btn on-dark" href="#templates">See the 5 templates</a>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="ic">🎙</span>
+          <div><b>Speak in any Indian language</b><span>Hindi, Marathi, Tamil, Telugu, Bengali and more</span></div>
+        </div>
+        <div class="stat">
+          <span class="ic">⚡</span>
+          <div><b>Bill ready in under a minute</b><span>Names, quantity, amounts and rupees paid read correctly</span></div>
+        </div>
+        <div class="stat">
+          <span class="ic">➤</span>
+          <div><b>PDF straight to the customer</b><span>Sent on WhatsApp from your business number</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="workspace">
+    <div class="form-col" id="form">
+      <section class="card">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2>Bill template</h2>
+            <p>Pick the paper your customer expects.</p>
+          </div>
+        </div>
+        <div class="templates" id="templates" role="radiogroup" aria-label="Bill template"></div>
+        <p class="muted hint" id="tplHint"></p>
+      </section>
+
+      <section class="card speak-card" id="speakCard">
+        <span class="speak-glow" aria-hidden="true"></span>
+        <div class="speak-head">
+          <span class="step speak-step">2</span>
+          <div class="speak-title">
+            <h2>Speak the work <span class="ai-tag">AI</span></h2>
+            <p>Say it in your own words. Pause whenever you like — nothing already spoken is lost.</p>
+          </div>
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="speak-body">
+          <div class="speak-lang">
+            <label for="lang">Speaking language</label>
+            <select id="lang">
+              <option value="hi-IN" selected>Hindi / Hinglish</option>
+              <option value="en-IN">English (India)</option>
+              <option value="mr-IN">Marathi</option>
+              <option value="ta-IN">Tamil</option>
+              <option value="te-IN">Telugu</option>
+              <option value="bn-IN">Bengali</option>
+              <option value="gu-IN">Gujarati</option>
+              <option value="kn-IN">Kannada</option>
+              <option value="ml-IN">Malayalam</option>
+              <option value="pa-IN">Punjabi</option>
+              <option value="or-IN">Odia</option>
+              <option value="ur-IN">Urdu</option>
+            </select>
+          </div>
+          <div class="speak-input">
+            <label for="transcript">What was the work, price, warranty or credit?</label>
+            <textarea id="transcript" placeholder="Fixed the fan for 500, wiring work 300, two months warranty, balance on delivery"></textarea>
+          </div>
+        </div>
+        <div class="speak-actions">
+          <button id="mic" class="mic" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <rect x="9" y="2.5" width="6" height="11" rx="3"></rect>
+              <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5"></path>
+            </svg>
+            <span id="micLabel">Speak</span>
+          </button>
+          <button id="parse" class="btn primary speak-create" type="button">
+            <span class="spark" aria-hidden="true">✦</span> Create bill
+          </button>
+          <span class="speak-or">or type it — the AI reads the text just as well</span>
+        </div>
+        <p class="hint speak-note" id="parseHint">
+          The AI understands items, quantity, rate, warranty, payment and notes — type or speak in any order.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2>Business &amp; customer</h2>
+            <p>Only two things are typed by hand.</p>
+          </div>
+        </div>
+        <div class="row cols-2">
+          <div>
+            <label for="shopName">Company name (printed on the bill)</label>
+            <input id="shopName" placeholder="Sharma Electricals" autocomplete="organization" />
+          </div>
+          <div>
+            <label for="phone">Customer number (10 digits, the PDF goes here)</label>
+            <input id="phone" placeholder="9876543210" inputmode="numeric" maxlength="10" autocomplete="tel" />
+          </div>
+        </div>
+        <p class="muted hint" id="numberHint">
+          Everything else — items, quantity, rate, payment — comes from your voice.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="step">4</span>
+          <div>
+            <h2>Items</h2>
+            <p>Fix any word, amount or quantity — the preview follows instantly.</p>
+          </div>
+        </div>
+        <div class="items-head">
+          <span>Item</span><span>Qty</span><span>Rate (Rs.)</span><span>Warranty (months)</span><span></span>
+        </div>
+        <div id="items"></div>
+        <div class="actions">
+          <button id="addRow" class="btn ghost" type="button">Add item</button>
+          <button id="clearItems" class="btn ghost danger" type="button">Clear all</button>
+        </div>
+        <div class="totals">
+          <div>Subtotal <b id="subtotal">Rs. 0.00</b></div>
+          <div id="gstTotalWrap" hidden>GST <b id="gstTotal">Rs. 0.00</b></div>
+          <div>Total <b id="total">Rs. 0.00</b></div>
+          <div class="balance">Balance <b id="balance">Rs. 0.00</b></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="step">5</span>
+          <div>
+            <h2>Payment</h2>
+            <p>Paid, partly paid or udhaar.</p>
+          </div>
+        </div>
+        <div class="row cols-3">
+          <div>
+            <label for="status">Payment status</label>
+            <select id="status">
+              <option value="paid">Paid in full</option>
+              <option value="partial">Partly paid</option>
+              <option value="udhaar">Unpaid (udhaar)</option>
+            </select>
+          </div>
+          <div>
+            <label for="amountPaid">Amount paid (Rs.)</label>
+            <input id="amountPaid" type="number" min="0" step="0.01" value="0" />
+          </div>
+          <div>
+            <label for="pending">Pending</label>
+            <input id="pending" readonly value="Rs. 0.00" />
+          </div>
+        </div>
+        <p class="muted hint" id="payHint"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="step">6</span>
+          <div>
+            <h2>Bill details</h2>
+            <p>Printed at the top and bottom of the page.</p>
+          </div>
+        </div>
+        <div class="row cols-2">
+          <div>
+            <label for="customer">Customer name</label>
+            <input id="customer" placeholder="Ramesh" autocomplete="name" />
+          </div>
+          <div>
+            <label for="billNo">Bill number (blank = automatic)</label>
+            <input id="billNo" placeholder="KP-20261130-001" />
+          </div>
+          <div>
+            <label for="shopPhone">Company WhatsApp (printed under the name)</label>
+            <input id="shopPhone" placeholder="9876500000" inputmode="numeric" maxlength="10" />
+          </div>
+          <div>
+            <label for="shopAddress">Company address (optional)</label>
+            <input id="shopAddress" placeholder="Shop 4, MG Road, Pune" autocomplete="street-address" />
+          </div>
+        </div>
+        <div class="row cols-3" id="gstFields" hidden>
+          <div>
+            <label for="shopGstin">Your GSTIN</label>
+            <input id="shopGstin" placeholder="27ABCDE1234F1Z5" maxlength="15" />
+          </div>
+          <div>
+            <label for="customerGstin">Customer GSTIN (optional)</label>
+            <input id="customerGstin" placeholder="27ABCDE1234F1Z5" maxlength="15" />
+          </div>
+          <div>
+            <label for="taxRate">GST rate</label>
+            <select id="taxRate">
+              <option value="0">0%</option>
+              <option value="5">5%</option>
+              <option value="12">12%</option>
+              <option value="18" selected>18%</option>
+              <option value="28">28%</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="notes">Notes on the bill (optional)</label>
+            <textarea id="notes" placeholder="Fitting included. Payment via UPI. Visit again after 3 months for servicing."></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="preview-col" id="previewCol">
+      <section class="preview-card">
+        <div class="preview-head">
+          <span class="live-dot" aria-hidden="true"></span>
+          <h2>Live preview</h2>
+          <span class="tpl-tag" id="previewTag">Cash Memo</span>
+        </div>
+        <div class="paper-wrap">
+          <div class="paper" id="billPreview" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="card send-card">
+        <div class="actions">
+          <button id="waBill" class="btn wa" type="button">Send PDF on WhatsApp</button>
+          <button id="pdf" class="btn primary" type="button">Download PDF</button>
+          <button id="printBill" class="btn ghost" type="button">Print bill</button>
+          <button id="waReminder" class="btn ghost" type="button">Send payment reminder</button>
+        </div>
+        <p class="muted hint" id="sendHint">The bill PDF is what gets sent — never a text message.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <span class="brand">
+    <span class="logo">KP</span>
+    <span><strong>Kaam Parchi</strong><small>Bolo kaam, bill ban gaya.</small></span>
+  </span>
+  <span class="foot-meta">
+    <span>5 bill templates</span>
+    <span>Live preview</span>
+    <span>WhatsApp delivery</span>
+  </span>
+</footer>
+
+<div class="mobile-bar">
+  <button id="mbPreview" class="btn ghost" type="button">Preview</button>
+  <button id="mbPrint" class="btn ghost" type="button">Print</button>
+  <button id="mbSend" class="btn wa" type="button">Send PDF</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let items = [];
+
+const TEMPLATES = [
+  {
+    key: "cash_memo", name: "Cash Memo", title: "CASH MEMO", accent: "#0e9488", tint: "#e3f4f0",
+    tax: false, gst: false,
+    desc: "Retail receipt for cash, card or UPI paid on the spot.",
+    hint: "Cash memo — the receipt you hand over at the counter.",
+    note: "Goods sold as described above. Keep this cash memo safe for warranty claims.",
+  },
+  {
+    key: "fee_receipt", name: "Fee Receipt", title: "FEE RECEIPT", accent: "#4338ca", tint: "#ecebff",
+    tax: false, gst: false,
+    desc: "Tuition and service payments, monthly or in advance.",
+    hint: "Fee receipt — confirms a monthly or advance payment.",
+    note: "Received with thanks. This receipt confirms the payment shown above in full or in part.",
+  },
+  {
+    key: "khata", name: "Credit / Khata", title: "CREDIT / KHATA BILL", accent: "#b45309", tint: "#fdf1de",
+    tax: false, gst: false,
+    desc: "Goods or work given on credit, with a due date.",
+    hint: "Khata bill — the credit ledger entry, with a 30-day due date.",
+    note: "Recorded in the credit (khata) book. This bill is marked settled once the balance is received.",
+  },
+  {
+    key: "gst_invoice", name: "GST Invoice", title: "TAX INVOICE", accent: "#1e3a8a", tint: "#e6ecf9",
+    tax: true, gst: true,
+    desc: "GSTIN and CGST/SGST breakup for registered businesses.",
+    hint: "Tax invoice — GSTIN, CGST and SGST shown separately.",
+    note: "Tax invoice issued under the GST Act. Subject to jurisdiction of the seller's city.",
+  },
+  {
+    key: "proforma", name: "Proforma / Estimate", title: "PROFORMA / ESTIMATE", accent: "#475569", tint: "#eaeff5",
+    tax: true, gst: true,
+    desc: "A cost estimate shared before the work starts.",
+    hint: "Proforma — an estimate to share before work begins.",
+    note: "This is an estimate, not a tax invoice. Prices are valid for 15 days from the date above.",
+  },
+];
+let billType = "cash_memo";
+
+function templateMeta(key) {
+  return TEMPLATES.find((tpl) => tpl.key === key) || TEMPLATES[0];
+}
+
+function toast(text) {
+  const el = $("toast");
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 3400);
+}
+
+function money(value) {
+  return "Rs. " + (Number(value) || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2,
+  });
+}
+
+function rupees(value) {
+  return "₹" + (Number(value) || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2,
+  });
+}
+
+function fmtDate(value) {
+  return value.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function addMonths(value, months) {
+  const copy = new Date(value.getTime());
+  copy.setMonth(copy.getMonth() + months);
+  return copy;
+}
+
+function escapeHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function escapeAttr(value) {
+  return escapeHtml(value);
+}
+
+/* ---------------- templates ---------------- */
+function renderTemplates() {
+  const wrap = $("templates");
+  wrap.innerHTML = "";
+  TEMPLATES.forEach((tpl) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "tpl" + (tpl.key === billType ? " selected" : "");
+    button.style.setProperty("--tpl", tpl.accent);
+    button.setAttribute("role", "radio");
+    button.setAttribute("aria-checked", String(tpl.key === billType));
+    button.innerHTML =
+      '<span class="tpl-top"><span class="dot"></span><span class="tpl-name"></span></span>' +
+      '<span class="tpl-desc"></span>';
+    button.querySelector(".tpl-name").textContent = tpl.name;
+    button.querySelector(".tpl-desc").textContent = tpl.desc;
+    button.addEventListener("click", () => selectTemplate(tpl.key));
+    wrap.appendChild(button);
+  });
+}
+
+function selectTemplate(key) {
+  billType = key;
+  const tpl = templateMeta(key);
+  renderTemplates();
+  $("gstFields").hidden = !tpl.tax;
+  $("gstTotalWrap").hidden = !tpl.tax;
+  $("tplHint").textContent = tpl.hint;
+  $("previewTag").textContent = tpl.name;
+  $("amountPaid").disabled = $("status").value !== "partial";
+  recalc();
+}
+
+/* ---------------- items ---------------- */
+function renderItems() {
+  const wrap = $("items");
+  wrap.innerHTML = "";
+  items.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.className = "item-row";
+    row.innerHTML = `
+      <div class="f-name"><span class="lbl">Item</span>
+        <input data-k="name" data-i="${index}" value="${escapeAttr(item.name)}" placeholder="Item or work" /></div>
+      <div><span class="lbl">Qty</span>
+        <input data-k="quantity" data-i="${index}" type="number" min="0" step="0.01" value="${item.quantity}" /></div>
+      <div><span class="lbl">Rate (Rs.)</span>
+        <input data-k="unit_price" data-i="${index}" type="number" min="0" step="0.01" value="${item.unit_price}" /></div>
+      <div><span class="lbl">Warranty (months)</span>
+        <input data-k="warranty_months" data-i="${index}" type="number" min="0" step="1" value="${item.warranty_months || 0}" /></div>
+      <div class="f-del"><button class="del" data-del="${index}" type="button" aria-label="Remove item">&times;</button></div>`;
+    wrap.appendChild(row);
+  });
+  wrap.querySelectorAll("input").forEach((input) => {
+    input.addEventListener("input", (event) => {
+      const target = event.target;
+      const index = Number(target.dataset.i);
+      const key = target.dataset.k;
+      items[index][key] = key === "name" ? target.value : Number(target.value) || 0;
+      recalc();
+    });
+  });
+  wrap.querySelectorAll("[data-del]").forEach((button) => {
+    button.addEventListener("click", () => {
+      items.splice(Number(button.dataset.del), 1);
+      renderItems();
+      recalc();
+    });
+  });
+}
+
+/* ---------------- totals ---------------- */
+function subtotal() {
+  return items.reduce((sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.unit_price) || 0), 0);
+}
+
+function gstRate() {
+  return templateMeta(billType).tax ? Number($("taxRate").value) || 0 : 0;
+}
+
+function grandTotal() {
+  return subtotal() * (1 + gstRate() / 100);
+}
+
+function paidAmount() {
+  const status = $("status").value;
+  if (status === "paid") return grandTotal();
+  if (status === "udhaar") return 0;
+  return Number($("amountPaid").value) || 0;
+}
+
+function recalc() {
+  const sum = subtotal();
+  const gst = sum * gstRate() / 100;
+  const total = sum + gst;
+  const pending = Math.max(0, total - paidAmount());
+
+  $("subtotal").textContent = money(sum);
+  $("gstTotal").textContent = money(gst);
+  $("total").textContent = money(total);
+  $("balance").textContent = money(pending);
+  $("pending").value = money(pending);
+
+  const status = $("status").value;
+  const hint = $("payHint");
+  if (status === "udhaar") hint.textContent = "The whole bill shows as credit on the PDF — a reminder can go later.";
+  else if (status === "partial") hint.textContent = "Enter what the customer actually paid; the rest shows as balance due.";
+  else hint.textContent = "Nothing pending. Switch to partly paid or unpaid if money is still owed.";
+
+  renderPreview();
+}
+
+function payload() {
+  const status = $("status").value;
+  let amountPaid = paidAmount();
+  if (status === "paid") amountPaid = grandTotal();
+  if (status === "udhaar") amountPaid = 0;
+  return {
+    customer: $("customer").value.trim() || "Customer",
+    customer_phone: $("phone").value.trim(),
+    customer_gstin: $("customerGstin").value.trim().toUpperCase(),
+    bill_no: $("billNo").value.trim(),
+    bill_type: billType,
+    shop_name: $("shopName").value.trim() || "Kaam Parchi",
+    shop_phone: $("shopPhone").value.trim(),
+    shop_gstin: $("shopGstin").value.trim().toUpperCase(),
+    shop_address: $("shopAddress").value.trim(),
+    tax_rate: gstRate(),
+    items: items.map((item) => ({
+      name: item.name || "Item",
+      quantity: Number(item.quantity) || 1,
+      unit_price: Number(item.unit_price) || 0,
+      warranty_months: Number(item.warranty_months) || 0,
+    })),
+    payment: { status, amount_paid: status === "partial" ? amountPaid : null },
+    notes: $("notes").value,
+  };
+}
+
+/* ---------------- live preview ---------------- */
+const STATUS_TEXT = { paid: "PAID", partial: "PARTLY PAID", udhaar: "UDHAAR (CREDIT)" };
+const STATUS_COLOR = { paid: "#1a7f37", partial: "#b45309", udhaar: "#b91c1c" };
+
+function renderPreview() {
+  const bill = payload();
+  const tpl = templateMeta(billType);
+  const paper = $("billPreview");
+  const sum = subtotal();
+  const rate = gstRate();
+  const gst = sum * rate / 100;
+  const total = sum + gst;
+  const paid = paidAmount();
+  const balance = Math.max(0, total - paid);
+  const hasItems = bill.items.length > 0;
+  const today = new Date();
+
+  const info = [bill.shop_address, bill.shop_phone ? "WhatsApp " + bill.shop_phone : "",
+    tpl.gst && bill.shop_gstin ? "GSTIN " + bill.shop_gstin : ""].filter(Boolean);
+
+  const rows = hasItems
+    ? bill.items.map((item) => {
+        const amount = item.quantity * item.unit_price;
+        let war = "";
+        if (item.warranty_months) {
+          war = '<span class="war">' + item.warranty_months + " mo · till " +
+            fmtDate(addMonths(today, item.warranty_months)) + "</span>";
+        }
+        return "<tr><td>" + escapeHtml(item.name) + war + "</td>" +
+          "<td>" + Number(item.quantity).toLocaleString("en-IN") + "</td>" +
+          "<td>" + rupees(item.unit_price).slice(1) + "</td>" +
+          "<td>" + rupees(amount).slice(1) + "</td></tr>";
+      }).join("")
+    : '<tr class="row-empty"><td colspan="4">Your work belongs here — speak or add an item.</td></tr>';
+
+  const taxRows = gst > 0 && billType === "gst_invoice"
+    ? '<div class="trow"><span class="k">CGST @ ' + (rate / 2) + '%</span><span>' + rupees(gst / 2) + "</span></div>" +
+      '<div class="trow"><span class="k">SGST @ ' + (rate / 2) + '%</span><span>' + rupees(gst / 2) + "</span></div>"
+    : gst > 0
+      ? '<div class="trow"><span class="k">GST @ ' + rate + '%</span><span>' + rupees(gst) + "</span></div>"
+      : "";
+
+  const dueNote = billType === "khata" && bill.payment.status !== "paid"
+    ? '<p class="due-note">Please clear by ' + fmtDate(addMonths(today, 1)) + ".</p>"
+    : "";
+
+  let extra = "";
+  const longest = bill.items.reduce((max, item) => Math.max(max, item.warranty_months || 0), 0);
+  if (longest) {
+    extra += "<h4>Warranty</h4><p>Up to " + longest + " month(s) from " + fmtDate(today) +
+      " — valid till " + fmtDate(addMonths(today, longest)) + ".</p>";
+  }
+  if (bill.notes.trim()) {
+    extra += "<h4>Notes</h4><p>" + escapeHtml(bill.notes.trim()) + "</p>";
+  }
+
+  paper.style.setProperty("--acc", tpl.accent);
+  paper.style.setProperty("--tint", tpl.tint);
+  paper.innerHTML =
+    '<div class="acc-bar"></div>' +
+    '<div class="doc-head">' +
+      '<div class="doc-brand">' +
+        '<div class="doc-shop">' + escapeHtml(bill.shop_name) + "</div>" +
+        info.map((line) => '<div class="doc-info">' + escapeHtml(line) + "</div>").join("") +
+      "</div>" +
+      '<div class="doc-meta">' +
+        '<div class="doc-type">' + tpl.title + "</div>" +
+        '<div class="doc-meta-line">Bill No: ' + escapeHtml(bill.bill_no || "automatic") + "</div>" +
+        '<div class="doc-meta-line">Date: ' + fmtDate(today) + "</div>" +
+        (billType === "khata"
+          ? '<div class="doc-meta-line">Due: ' + fmtDate(addMonths(today, 1)) + "</div>"
+          : "") +
+      "</div>" +
+    "</div>" +
+    '<div class="doc-rule"></div>' +
+    '<div class="doc-parties">' +
+      "<div>" +
+        '<div class="doc-label">BILL TO</div>' +
+        '<div class="doc-customer">' + escapeHtml(bill.customer) + "</div>" +
+        (bill.customer_phone ? '<div class="doc-info">WhatsApp ' + escapeHtml(bill.customer_phone) + "</div>" : "") +
+        (tpl.gst && bill.customer_gstin
+          ? '<div class="doc-info">GSTIN ' + escapeHtml(bill.customer_gstin) + "</div>"
+          : "") +
+      "</div>" +
+      '<span class="doc-badge" style="background:' + STATUS_COLOR[bill.payment.status] + '">' +
+        STATUS_TEXT[bill.payment.status] + "</span>" +
+    "</div>" +
+    "<table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>" +
+    "<tbody>" + rows + "</tbody></table>" +
+    '<div class="doc-totals">' +
+      '<div class="trow"><span class="k">Subtotal</span><span>' + rupees(sum) + "</span></div>" +
+      taxRows +
+      '<div class="trow big"><span class="k">' + (gst > 0 ? "Grand total" : "Total") + "</span><span>" +
+        rupees(total) + "</span></div>" +
+      (bill.payment.status !== "paid"
+        ? '<div class="trow"><span class="k">Paid</span><span>' + rupees(paid) + "</span></div>" +
+          '<div class="trow due"><span class="k">Balance / udhaar</span><span>' + rupees(balance) + "</span></div>"
+        : "") +
+    "</div>" +
+    dueNote +
+    (extra ? '<div class="doc-extra">' + extra + "</div>" : "") +
+    '<div class="doc-foot"><p>' + escapeHtml(tpl.note) +
+      "<br />Kaam Parchi · Voice-enabled bill generator</p></div>";
+}
+
+/* ---------------- speech parsing ---------------- */
+async function readError(response) {
+  try {
+    const body = await response.json();
+    return body.detail || "Something went wrong.";
+  } catch {
+    return "Something went wrong.";
+  }
+}
+
+async function parseTranscript() {
+  const transcript = $("transcript").value.trim();
+  if (!transcript) return toast("Speak or type the work first.");
+  $("parse").disabled = true;
+  try {
+    const response = await fetch("/api/parse", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ transcript }),
+    });
+    if (!response.ok) return toast(await readError(response));
+    const data = await response.json();
+
+    // Re-parsing the same sentence must not add the same row twice.
+    const seen = new Set(items.map((item) =>
+      [item.name, item.quantity, item.unit_price, item.warranty_months].join("|")));
+    for (const item of data.items) {
+      const key = [item.name, item.quantity, item.unit_price, item.warranty_months].join("|");
+      if (!seen.has(key)) {
+        seen.add(key);
+        items.push(item);
+      }
+    }
+    if (data.payment) {
+      $("status").value = data.payment.status;
+      if (data.payment.status === "partial" && data.payment.amount_paid) {
+        $("amountPaid").value = data.payment.amount_paid;
+      }
+      $("status").dispatchEvent(new Event("change"));
+    }
+    if (data.notes) {
+      const old = $("notes").value.trim();
+      $("notes").value = old ? old + "\n" + data.notes : data.notes;
+    }
+    if (data.customer && !$("customer").value.trim()) $("customer").value = data.customer;
+    if (data.customer_phone && !$("phone").value.trim()) $("phone").value = data.customer_phone;
+
+    renderItems();
+    recalc();
+    $("transcript").value = "";
+    $("parseHint").textContent = data.warning || ("Read back: " +
+      (data.understood || data.items.length + " item(s)") +
+      (data.language ? " · " + data.language : ""));
+    toast(data.warning || (data.items.length + " item(s) added."));
+  } finally {
+    $("parse").disabled = false;
+  }
+}
+
+$("parse").addEventListener("click", parseTranscript);
+
+$("addRow").addEventListener("click", () => {
+  items.push({ name: "", quantity: 1, unit_price: 0, warranty_months: 0 });
+  renderItems();
+  recalc();
+});
+
+$("clearItems").addEventListener("click", () => {
+  items = [];
+  renderItems();
+  recalc();
+  $("parseHint").textContent = "Items cleared — speak again whenever you are ready.";
+});
+
+$("status").addEventListener("change", () => {
+  const status = $("status").value;
+  $("amountPaid").disabled = status !== "partial";
+  if (status === "partial" && !Number($("amountPaid").value)) {
+    $("amountPaid").value = Math.round(grandTotal() / 2);
+  }
+  recalc();
+});
+
+$("amountPaid").addEventListener("input", recalc);
+$("taxRate").addEventListener("change", recalc);
+
+async function fetchBillPdf(asInline) {
+  const response = await fetch("/api/pdf" + (asInline ? "?inline=1" : ""), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload()),
+  });
+  if (!response.ok) throw new Error(await readError(response));
+  return response.blob();
+}
+
+$("pdf").addEventListener("click", async () => {
+  if (!items.length) return toast("Add at least one item.");
+  try {
+    saveBlob(await fetchBillPdf(false), "kaam-parchi.pdf");
+    toast("PDF ready.");
+  } catch (error) {
+    toast(String(error.message || error));
+  }
+});
+
+// Offline shops print the bill on their own printer: build the same PDF and hand
+// it to the browser's print dialog, with the on-screen bill as the fallback.
+async function printBill() {
+  if (!items.length) return toast("Add at least one item.");
+  $("printBill").disabled = true;
+  try {
+    const url = URL.createObjectURL(await fetchBillPdf(true));
+    const frame = document.createElement("iframe");
+    frame.setAttribute("aria-hidden", "true");
+    frame.style.cssText = "position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none;";
+    let printed = false;
+    const fallback = () => {
+      if (printed) return;
+      printed = true;
+      window.print();
+    };
+    frame.onload = () => {
+      window.setTimeout(() => {
+        try {
+          if (!frame.contentWindow || typeof frame.contentWindow.print !== "function") throw new Error("no print");
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+          printed = true;
+          toast("Print dialog open — choose your printer.");
+        } catch (error) {
+          fallback();
+        }
+      }, 400);
+    };
+    frame.src = url;
+    document.body.appendChild(frame);
+    window.setTimeout(() => { frame.remove(); URL.revokeObjectURL(url); }, 120000);
+  } catch (error) {
+    toast(String(error.message || error));
+  } finally {
+    $("printBill").disabled = false;
+  }
+}
+
+$("printBill").addEventListener("click", printBill);
+$("mbPrint").addEventListener("click", printBill);
+
+$("phone").addEventListener("input", () => {
+  $("phone").value = $("phone").value.replace(/\D/g, "").slice(0, 10);
+  const digits = customerPhone();
+  $("numberHint").textContent = digits.length === 10
+    ? "The bill PDF will go to +91 " + digits + "."
+    : "Enter a 10-digit number (for example 9876543210) — the bill goes there.";
+});
+
+function customerPhone() {
+  return ($("phone").value || "").replace(/\D/g, "");
+}
+
+function phoneOk() {
+  if (/^[6-9]\d{9}$/.test(customerPhone())) return true;
+  toast("Enter a 10-digit customer number starting with 6-9.");
+  $("phone").focus();
+  return false;
+}
+
+function saveBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+function base64Blob(text) {
+  const binary = atob(text);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: "application/pdf" });
+}
+
+async function waRequest(kind) {
+  const response = await fetch("/api/whatsapp", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...payload(), kind, send_now: true }),
+  });
+  if (!response.ok) throw new Error(await readError(response));
+  return response.json();
+}
+
+// Hand the real PDF file to the OS share sheet: WhatsApp Desktop receives the
+// document itself, so no Cloud API keys are needed for a genuine PDF send.
+async function sharePdfFile(blob, filename, text) {
+  if (!blob || !navigator.canShare) return false;
+  let file;
+  try {
+    file = new File([blob], filename, { type: "application/pdf" });
+  } catch {
+    return false;
+  }
+  if (!navigator.canShare({ files: [file] })) return false;
+  try {
+    await navigator.share({ files: [file], text });
+    return true;
+  } catch (error) {
+    return Boolean(error) && error.name === "AbortError";
+  }
+}
+
+async function deliverBill(data, shareText) {
+  const blob = data.pdf_base64 ? base64Blob(data.pdf_base64) : null;
+  const filename = data.pdf_filename || "kaam-parchi.pdf";
+  if (await sharePdfFile(blob, filename, shareText)) {
+    toast("Choose WhatsApp — the bill PDF is already attached.");
+    return true;
+  }
+  if (blob) saveBlob(blob, filename);
+  if (data.wa_link) window.open(data.wa_link, "_blank", "noopener");
+  toast("PDF downloaded — attach it from WhatsApp with the paperclip.");
+  return false;
+}
+
+async function sendBill() {
+  if (!items.length) return toast("Add at least one item.");
+  if (!phoneOk()) return;
+  $("waBill").disabled = true;
+  $("sendHint").textContent = "Preparing the bill PDF…";
+  try {
+    const data = await waRequest("bill");
+    $("sendHint").textContent = data.detail || "";
+    if (data.sent) {
+      toast("Bill PDF delivered on WhatsApp.");
+      return;
+    }
+    await deliverBill(data, "Bill " + data.pdf_filename);
+  } catch (error) {
+    toast(String(error.message || error));
+  } finally {
+    $("waBill").disabled = false;
+  }
+}
+
+async function sendReminder() {
+  if (!items.length) return toast("Add at least one item.");
+  if (!phoneOk()) return;
+  $("waReminder").disabled = true;
+  $("sendHint").textContent = "Preparing the payment reminder…";
+  try {
+    const data = await waRequest("reminder");
+    $("sendHint").textContent = data.detail || "";
+    if (data.sent) return toast("Payment reminder sent.");
+    if (await sharePdfFile(
+      data.pdf_base64 ? base64Blob(data.pdf_base64) : null,
+      data.pdf_filename || "kaam-parchi.pdf",
+      data.message || ""
+    )) {
+      return toast("Choose WhatsApp — the reminder PDF is attached.");
+    }
+    if (data.wa_link) window.open(data.wa_link, "_blank", "noopener");
+    toast("WhatsApp is open with the reminder.");
+  } catch (error) {
+    toast(String(error.message || error));
+  } finally {
+    $("waReminder").disabled = false;
+  }
+}
+
+$("waBill").addEventListener("click", sendBill);
+$("waReminder").addEventListener("click", sendReminder);
+$("mbSend").addEventListener("click", sendBill);
+$("mbPreview").addEventListener("click", () => {
+  $("previewCol").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+/* ---------------- service status ---------------- */
+function applyStatus(status) {
+  const pill = $("engine");
+  if (status.ai) {
+    pill.textContent = "AI extraction on · " + status.model;
+    pill.className = "pill";
+  } else {
+    pill.textContent = "AI extraction off · local engine";
+    pill.className = "pill off";
+    pill.title = "Add GEMINI_API_KEY to .env for much better extraction.";
+  }
+
+  const hint = $("sendHint");
+  if (status.whatsapp) {
+    hint.textContent = "WhatsApp connected" +
+      (status.whatsapp_number ? " — sending from " + status.whatsapp_number : "") +
+      ". The PDF goes straight to the customer's number.";
+  } else if (navigator.canShare) {
+    hint.textContent = "Only the PDF is sent, never text — pick WhatsApp in the share sheet.";
+  } else {
+    hint.textContent = "The PDF downloads and the chat opens — attach it with the paperclip.";
+  }
+}
+
+fetch("/api/status")
+  .then((response) => response.json())
+  .then(applyStatus)
+  .catch(() => {});
+
+/* ---------------- speech recognition ---------------- */
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let listening = false;
+let recognition = null;
+let committed = "";
+
+function setMicLabel(text) {
+  $("micLabel").textContent = text;
+}
+
+function micIdle() {
+  listening = false;
+  setMicLabel("Speak");
+  $("mic").classList.remove("recording");
+  $("speakCard").classList.remove("recording");
+}
+
+function startSession() {
+  if (!listening) return;
+  recognition = new Recognition();
+  recognition.lang = $("lang").value || "hi-IN";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  let sessionFinal = "";
+
+  recognition.onresult = (event) => {
+    let interim = "";
+    for (let i = event.resultIndex; i < event.results.length; i += 1) {
+      const result = event.results[i];
+      if (result.isFinal) sessionFinal += result[0].transcript.trim() + " ";
+      else interim += result[0].transcript;
+    }
+    const heard = (committed + " " + sessionFinal + " " + interim).replace(/\s+/g, " ").trim();
+    $("transcript").value = heard;
+    $("transcript").scrollTop = $("transcript").scrollHeight;
+  };
+
+  recognition.onerror = (event) => {
+    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+      micIdle();
+      toast("Microphone is blocked — allow it in the browser settings.");
+    }
+  };
+
+  recognition.onend = () => {
+    // Chrome ends the session on a pause: keep every finished word and continue
+    // listening from there instead of transcribing the whole sentence again.
+    committed = $("transcript").value.replace(/\s+/g, " ").trim();
+    if (listening) {
+      window.setTimeout(startSession, 200);
+    } else {
+      micIdle();
+      if (committed) {
+        $("parseHint").textContent = "Picked that up — fix any word, then tap Create bill.";
+      }
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch {
+    window.setTimeout(startSession, 300);
+  }
+}
+
+if (!Recognition) {
+  $("mic").disabled = true;
+  setMicLabel("Not supported");
+} else {
+  $("mic").addEventListener("click", () => {
+    if (listening) {
+      listening = false;
+      $("mic").classList.remove("recording");
+      $("speakCard").classList.remove("recording");
+      setMicLabel("Speak");
+      if (recognition) recognition.stop();
+      return;
+    }
+    committed = $("transcript").value.trim();
+    listening = true;
+    setMicLabel("Listening…");
+    $("mic").classList.add("recording");
+    $("speakCard").classList.add("recording");
+    $("parseHint").textContent = "Listening — a pause keeps everything already spoken.";
+    startSession();
+  });
+}
+
+/* everything on the form refreshes the live preview */
+let previewFrame = 0;
+function schedulePreview() {
+  if (previewFrame) return;
+  previewFrame = requestAnimationFrame(() => {
+    previewFrame = 0;
+    renderPreview();
+  });
+}
+document.addEventListener("input", schedulePreview);
+document.addEventListener("change", schedulePreview);
+
+renderTemplates();
+selectTemplate(billType);
+$("status").dispatchEvent(new Event("change"));
+renderItems();
+recalc();
+</script>
+</body>
+</html>
