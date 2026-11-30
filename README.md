@@ -23,9 +23,4 @@ Built for the **Scaler × Wispr Flow** hackathon.
   (Gemini's OpenAI-compatible API works out of the box). Without a key the app
   starts anyway and falls back to a built-in rule-based English/Hinglish parser.
 
-> New to Git or Docker? Read **[START_HERE.md](START_HERE.md)** — a step-by-step
-> walkthrough of pushing to GitHub, running with Docker, deploying on Render,
-> and adding the optional Gemini / WhatsApp keys.
 
-)
-```
